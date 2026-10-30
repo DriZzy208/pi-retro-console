@@ -1,0 +1,37 @@
+# Pi config, installed to /opt/pi-console/config.toml by pi/install.sh.
+
+apps_dir = "/opt/pi-console/apps"
+
+[display]
+width = 640
+height = 480
+fullscreen = true
+safe_area_percent = 8.0
+
+[ipc]
+enabled = true
+bind = "0.0.0.0:7878"
+token = "CHANGE_ME"            # same value as the Mac bridge --token
+allowed_ips = []               # put your Mac's LAN IP here once it's fixed
+
+[idle]
+ambient_after_secs = 120
+black_after_secs = 900
+
+[spotify]
+auto_open = true
+close_after_pause_secs = 30
+
+[power]
+# Manual mode for now: no automatic shutdown.
+# Later: power off 5 min after the Mac goes quiet.
+# shutdown_after_heartbeat_loss_secs = 300
+shutdown_command = ["sudo", "systemctl", "poweroff"]
+
+[games]
+# One folder per console: nes, snes, gb, gbc, gba, genesis, mastersystem,
+# atari2600, n64, psx, dreamcast. Shared on the network as "Jeux" (install.sh).
+roms_dir = "/data/roms"
+retroarch = "retroarch"
+cores_dirs = ["~/.config/retroarch/cores", "/usr/lib/aarch64-linux-gnu/libretro"]
+append_config = "/opt/pi-console/apps/retroarch/retroarch-overrides.cfg"

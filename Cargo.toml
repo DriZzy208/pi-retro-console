@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["crates/launcher", "crates/protocol"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Noril Werlen"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# Image decoding is very slow unoptimized: optimize dependencies even in dev builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Built on the Pi itself: thin LTO and a few codegen units keep memory use
+# reasonable on a 2 GB Pi 4 (full LTO + 1 unit can run out of RAM).
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true

@@ -1,0 +1,33 @@
+# Development config (Mac). The Pi uses pi/config.pi.toml.
+
+apps_dir = "apps"
+
+[display]
+width = 640
+height = 480
+fullscreen = false
+safe_area_percent = 8.0   # overscan margin on every edge
+
+[ipc]
+enabled = true
+bind = "127.0.0.1:7878"
+token = "dev-token"
+allowed_ips = []          # e.g. ["192.168.1.20"] for your Mac on the Pi
+
+[idle]
+ambient_after_secs = 120  # home -> drifting clock
+black_after_secs = 900    # drifting clock -> black
+
+[spotify]
+auto_open = true
+close_after_pause_secs = 30
+
+[power]
+# Manual mode: disabled. Later, e.g. 300 = power off 5 min after the Mac goes quiet.
+# shutdown_after_heartbeat_loss_secs = 300
+shutdown_command = ["systemctl", "poweroff"]
+
+[games]
+# On the Mac there are no games (they live on the Pi): the Jeux tile shows
+# "Aucun jeu trouvé". Point roms_dir at a test folder to try the browser.
+roms_dir = "roms"

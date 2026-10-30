@@ -1,0 +1,10 @@
+name    = "Settings"
+name_fr = "Paramètres"
+icon    = "wrench"
+color   = "#8C96A3"
+icon_image = "icon.png"   # source: icon.svg (re-export at 152x152 after editing)
+order   = 90
+
+[launch]
+kind   = "builtin"
+screen = "settings"

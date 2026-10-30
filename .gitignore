@@ -1,0 +1,8 @@
+/target
+.DS_Store
+__pycache__/
+config.local.toml
+roms/*
+!roms/README.md
+settings.toml
+settings.toml.tmp

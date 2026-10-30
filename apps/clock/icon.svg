@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 152" width="152" height="152">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7AD8F9"/>
+      <stop offset="1" stop-color="#139BD6"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F1F7"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="76" cy="81" r="64" fill="#0B3A55" opacity="0.15"/>
+  <circle cx="76" cy="76" r="64" fill="url(#rim)" stroke="#0F86BE" stroke-width="2"/>
+  <circle cx="76" cy="76" r="53" fill="url(#face)"/>
+  <g stroke="#9AA6B2" stroke-width="3" stroke-linecap="round">
+    <line x1="76" y1="29" x2="76" y2="37"/>
+    <line x1="76" y1="115" x2="76" y2="123"/>
+    <line x1="29" y1="76" x2="37" y2="76"/>
+    <line x1="115" y1="76" x2="123" y2="76"/>
+  </g>
+  <g fill="#C3CBD3">
+    <circle cx="99.5" cy="35.3" r="2"/><circle cx="116.7" cy="52.5" r="2"/>
+    <circle cx="116.7" cy="99.5" r="2"/><circle cx="99.5" cy="116.7" r="2"/>
+    <circle cx="52.5" cy="116.7" r="2"/><circle cx="35.3" cy="99.5" r="2"/>
+    <circle cx="35.3" cy="52.5" r="2"/><circle cx="52.5" cy="35.3" r="2"/>
+  </g>
+  <!-- 10:10 -->
+  <g stroke="#4E545C" stroke-linecap="round">
+    <line x1="76" y1="76" x2="54" y2="63" stroke-width="7"/>
+    <line x1="76" y1="76" x2="104" y2="50" stroke-width="5"/>
+  </g>
+  <circle cx="76" cy="76" r="6" fill="#139BD6" stroke="#FFFFFF" stroke-width="2"/>
+  <ellipse cx="76" cy="42" rx="44" ry="22" fill="url(#gloss)"/>
+</svg>

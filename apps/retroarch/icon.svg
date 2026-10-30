@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 152" width="152" height="152">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF7A6E"/>
+      <stop offset="1" stop-color="#D2372C"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1E3E1"/>
+    </linearGradient>
+  </defs>
+  <!-- soft shadow -->
+  <g opacity="0.18" transform="translate(0 5)">
+    <rect x="14" y="44" width="124" height="62" rx="31" fill="#3A1410"/>
+    <circle cx="40" cy="98" r="26" fill="#3A1410"/>
+    <circle cx="112" cy="98" r="26" fill="#3A1410"/>
+  </g>
+  <!-- body: outline first (thick stroke under everything), then the fill,
+       so the bar and grips merge into one clean shape -->
+  <g fill="#B02A20" stroke="#B02A20" stroke-width="5">
+    <circle cx="40" cy="98" r="26"/>
+    <circle cx="112" cy="98" r="26"/>
+    <rect x="14" y="44" width="124" height="62" rx="31"/>
+  </g>
+  <g fill="url(#body)">
+    <circle cx="40" cy="98" r="26"/>
+    <circle cx="112" cy="98" r="26"/>
+    <rect x="14" y="44" width="124" height="62" rx="31"/>
+  </g>
+  <rect x="20" y="47" width="112" height="26" rx="13" fill="url(#gloss)"/>
+  <!-- d-pad -->
+  <g fill="url(#btn)" stroke="#C9B9B7" stroke-width="1">
+    <rect x="31" y="70" width="34" height="11" rx="2.5"/>
+    <rect x="42.5" y="58.5" width="11" height="34" rx="2.5"/>
+  </g>
+  <!-- face buttons -->
+  <g fill="url(#btn)" stroke="#C9B9B7" stroke-width="1">
+    <circle cx="101" cy="83" r="8"/>
+    <circle cx="117" cy="68" r="8"/>
+  </g>
+  <!-- select / start -->
+  <rect x="67" y="62" width="8" height="5" rx="2.5" fill="#FFFFFF" opacity="0.8"/>
+  <rect x="79" y="62" width="8" height="5" rx="2.5" fill="#FFFFFF" opacity="0.8"/>
+</svg>

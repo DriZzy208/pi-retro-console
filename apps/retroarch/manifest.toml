@@ -1,0 +1,12 @@
+name    = "Games"
+name_fr = "Jeux"
+icon    = "gamepad"
+color   = "#E2483D"
+icon_image = "icon.png"   # source: icon.svg (re-export at 152x152 after editing)
+order   = 10
+
+# Built-in game browser: consoles -> games -> RetroArch with the right core.
+# Paths and cores are set in the [games] section of config.toml.
+[launch]
+kind   = "builtin"
+screen = "games"

@@ -1,0 +1,23 @@
+[Unit]
+Description=Pi Retro Console launcher
+After=network-online.target systemd-user-sessions.service
+Wants=network-online.target
+Conflicts=getty@tty1.service
+
+[Service]
+User=pi
+Group=pi
+SupplementaryGroups=video input render audio
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=alsa
+WorkingDirectory=/opt/pi-console
+ExecStart=/opt/pi-console/pi-launcher --config /opt/pi-console/config.toml
+Restart=always
+RestartSec=2
+StandardInput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=multi-user.target

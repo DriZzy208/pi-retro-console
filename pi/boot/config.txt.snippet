@@ -1,0 +1,21 @@
+# For /boot/firmware/config.txt on Pi OS Lite (Bookworm, 64-bit).
+# REPLACE the existing "dtoverlay=vc4-kms-v3d" line with the one below
+# (don't keep both), then append the rest.
+
+# KMS driver, with composite enabled (off by default on the Pi 4,
+# and turning it on lowers the core clock slightly).
+dtoverlay=vc4-kms-v3d,composite
+enable_tvout=1
+
+# NTSC, 4:3
+sdtv_mode=0
+sdtv_aspect=1
+
+# One button on GPIO3 <-> GND: wakes a halted Pi, and shuts it down cleanly.
+dtoverlay=gpio-shutdown,gpio_pin=3
+
+# Power saving: no Bluetooth if you don't use a Wii remote.
+# dtoverlay=disable-bt
+# Turn off the activity LED.
+# dtparam=act_led_trigger=none
+# dtparam=act_led_activelow=off

@@ -1,0 +1,10 @@
+name    = "Clock"
+name_fr = "Horloge"
+icon    = "clock"
+color   = "#2DB4E8"
+icon_image = "icon.png"   # source: icon.svg (re-export at 152x152 after editing)
+order   = 30
+
+[launch]
+kind   = "builtin"
+screen = "clock"

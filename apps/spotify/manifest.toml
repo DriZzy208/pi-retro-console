@@ -1,0 +1,11 @@
+name  = "Spotify"
+icon  = "music"
+color = "#1DB954"
+order = 20
+# Official icon from Spotify's design guidelines, saved as icon.png here.
+# If the file is missing, the built-in green note is used.
+icon_image = "icon.png"
+
+[launch]
+kind   = "builtin"
+screen = "now_playing"
