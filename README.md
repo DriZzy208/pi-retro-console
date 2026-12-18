@@ -1,83 +1,90 @@
+<div align="center">
+
 # Pi Retro Console
 
-A console for a Raspberry Pi on a CRT TV, styled like a classic console menu:
-rounded tiles, a curved bottom panel with the clock, live tile previews.
-Apps: Games (RetroArch), Spotify now-playing fed by your Mac, Clock, Settings.
-Native Rust + SDL2 on KMS/DRM, no X11, no browser.
+**A console menu for a Raspberry Pi on an old CRT TV.**
 
-Design notes: `../Pi Retro Console.docx`.
+Rounded tiles, a clock under a curved panel, retro games through RetroArch and the song playing on my Mac,
+drawn natively in Rust and SDL2. No desktop, no browser.
 
-## Structure
+![Rust](https://img.shields.io/badge/Rust-SDL2-000000?logo=rust&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-OS%20Lite%2064--bit-A22846?logo=raspberrypi&logoColor=white)
+![KMS/DRM](https://img.shields.io/badge/display-KMS%2FDRM%2C%20no%20X11-555)
+![Tests](https://img.shields.io/badge/tests-cargo%20test-2f7d32)
 
-```
-pi-retro-console/
-├── Cargo.toml                 Rust workspace
-├── config.toml                dev config (Mac, windowed)
-├── crates/
-│   ├── launcher/              the home screen (binary: pi-launcher)
-│   │   └── src/
-│   │       ├── main.rs        SDL loop, display hand-off to child apps
-│   │       ├── app.rs         state machine: screens, idle ladder, auto-open, power (unit tested)
-│   │       ├── screens.rs     drawing for home / now playing / clock / ambient
-│   │       ├── render.rs      rounded font + shapes, theme, overscan-safe layout
-│   │       ├── settings.rs    Settings app (rows, values, saving)
-│   │       ├── i18n.rs        French / English strings and dates
-│   │       ├── wiimote.rs     Wii Remote over Bluetooth (Linux evdev)
-│   │       ├── sys.rs         start at boot, reboot, Pi address
-│   │       ├── art.rs         album art decoding
-│   │       ├── input.rs       keyboard + controllers -> 6 actions
-│   │       ├── ipc.rs         LAN listener (JSON lines, token)
-│   │       ├── manifest.rs    plug-in app loader
-│   │       ├── runner.rs      runs external apps (RetroArch)
-│   │       └── config.rs
-│   └── protocol/              message format shared by all now-playing sources
-├── apps/                      one folder per tile, each with manifest.toml
-│   ├── retroarch/             "Games" (+ hotkey overrides: Select+Start quits)
-│   ├── spotify/               built-in now-playing screen
-│   ├── clock/                 built-in clock
-│   └── settings/              built-in settings
-├── assets/fonts/              M PLUS Rounded 1c (SIL OFL, embedded in the binary)
-├── bridge/mac/                Spotify -> Pi bridge (AppleScript, Spotify Free OK), started by hand
-│   └── later/                 launchd auto-start (not used for now)
-├── pi/                        Pi OS Lite setup: boot snippets, install.sh, run.sh
-│   └── later-systemd/         start at boot + heartbeat shutdown (not used for now)
-├── buildroot/                 final read-only image (later)
-├── roms/                      your own dumps (git-ignored)
-└── scripts/                   run-mac.sh, demo-music.sh
-```
+<!-- Photo of the console running on the CRT goes here: docs/screenshots/crt.jpg -->
 
-## Run it on the Mac
+</div>
 
-One-time setup (SDL2 is already installed through Homebrew):
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [Why](#why)
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Games](#games)
+- [Settings](#settings)
+- [Add an app](#add-an-app)
+- [Now-playing protocol](#now-playing-protocol)
+- [Deploy to the Pi](#deploy-to-the-pi)
+- [Project structure](#project-structure)
+- [Roadmap](#roadmap)
+- [Credits](#credits)
+
+</details>
+
+## Why
+
+I had a CRT TV and a Raspberry Pi doing nothing. Emulation front-ends exist, but they look like settings
+menus and they take over the whole Pi. I wanted something that feels like turning on a console: one
+screen, big tiles, the time, the music that is already playing in the room, and games one button away.
+
+## Features
+
+- **Console-style home screen.** Rounded tiles, live previews, a curved bottom panel with the clock and date, sized for a 4:3 CRT with an overscan-safe layout.
+- **Games.** A console picker that only shows systems you have games for, a cleaned-up game list, and RetroArch started with the right core. Select+Start brings you back.
+- **Now playing.** The song, artist and cover from Spotify on the Mac, pushed over the LAN. Works with Spotify Free, no API key.
+- **Idle states.** A floating clock, then a black screen, then the menu comes back on any button.
+- **Controllers.** Keyboard, any USB or Bluetooth gamepad, or a Wii Remote held sideways or upright.
+- **Plug-in apps.** Each tile is a folder with a `manifest.toml`. A new app needs no launcher code.
+- **French and English**, 12 or 24 hour clock, all changed live from the Settings tile.
+- **Unit tested** state machine, protocol, manifests and text layout.
+
+## Getting started
+
+Runs in a 640×480 window on a Mac for development. You need Homebrew, Rust and SDL2.
 
 ```sh
-brew install rustup
-echo 'export PATH="$(brew --prefix rustup)/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
+brew install rustup sdl2
 rustup default stable
+
+git clone https://github.com/DriZzy208/pi-retro-console.git
+cd pi-retro-console
+./scripts/run-mac.sh          # the launcher in a window
+./scripts/demo-music.sh       # in a second terminal: a fake track, the screen switches to now playing
 ```
 
-Then:
+| Input | Select | Back |
+|---|---|---|
+| Keyboard | Enter or Space | Esc or Backspace |
+| Gamepad | A | B |
+| Wii Remote (Pi only) | 2 or A | 1, B or Home |
+
+Arrows, D-pad or stick move between tiles. Cmd+Q quits on the Mac.
+
+To see your real Spotify track instead of the demo:
 
 ```sh
-./scripts/run-mac.sh          # 640x480 window
-./scripts/demo-music.sh       # in another terminal: fake track, screen switches to now playing
-# with a cover: python3 bridge/mac/spotify_bridge.py --host 127.0.0.1 --token dev-token --demo --demo-art file:///path/to/image.jpg
+python3 bridge/mac/spotify_bridge.py --host 127.0.0.1 --token dev-token
 ```
 
-Controls: arrows, Enter/Space = select, Esc/Backspace = back, Cmd+Q = quit.
-Any USB/Bluetooth game controller works too (D-pad or stick, A = select, B = back).
-Wii Remote (Pi only): D-pad, 2/A = select, 1/B/Home = back.
+macOS asks once to let Terminal control Spotify.
 
 ## Games
 
-The **Jeux** tile opens the console picker (only consoles that have games, with a
-count), then the game list (names cleaned of tags like "(USA)"). Selecting a game
-starts RetroArch with the right core; Select+Start (Wii Remote: - and +) returns
-to the list. The last tile opens RetroArch's own menu (cores, controller setup).
-
-Games live only on the Pi in `/data/roms/<console>/`. Add them through the
-network share: Finder > Go > Connect to Server > `smb://pi-console.local` > **Jeux**.
+The **Games** tile opens the console picker, then the game list. Games live on the Pi in
+`/data/roms/<console>/` and are added through a network share: in Finder, Go > Connect to Server >
+`smb://pi-console.local`. No ROMs are included in this repository.
 
 | Folder | Console | Core | Files |
 |---|---|---|---|
@@ -92,29 +99,19 @@ network share: Finder > Go > Connect to Server > `smb://pi-console.local` > **Je
 | psx | PlayStation | pcsx_rearmed | .chd .cue .pbp .m3u |
 | dreamcast | Dreamcast | flycast | .chd .gdi .cdi .m3u |
 
-Cartridge systems also accept .zip. Cores are installed by `pi/install-cores.sh`
-(official libretro builds; re-run to update). A missing core shows a message
-instead of starting RetroArch.
+Cartridge systems also accept `.zip`. `pi/install-cores.sh` installs the official libretro builds. A
+missing core shows a message instead of starting RetroArch.
 
 ## Settings
 
-The Settings tile changes these live and saves them to `settings.toml` next to
-`config.toml` (which is never rewritten). Delete `settings.toml` to reset.
+The Settings tile changes these live and saves them to `settings.toml` (delete it to reset):
 
-- Automation: open Spotify on play, close after pause, power off when the Mac sleeps, start at Pi boot
-- Screen: floating clock delay, black screen delay, overscan margin
-- Controllers: Wii Remote held sideways/upright, connection status
-- Language (Français/English), 12/24 h clock
-- Mac bridge status, Pi address and token (read-only)
+- Automation: open now playing when music starts, close it after a pause, power off when the Mac sleeps, start at boot
+- Screen: floating clock and black screen delays, overscan margin
+- Controllers: Wii Remote orientation and connection status
+- Language and clock format
+- Mac bridge status, Pi address and token
 - Reboot, power off, quit (press twice to confirm)
-
-For real Spotify data instead of the demo:
-
-```sh
-python3 bridge/mac/spotify_bridge.py --host 127.0.0.1 --token dev-token
-```
-
-macOS asks once to let Terminal/python3 control Spotify: allow it.
 
 ## Add an app
 
@@ -123,21 +120,20 @@ Create `apps/<name>/manifest.toml`:
 ```toml
 name    = "Photos"
 name_fr = "Photos"
-icon    = "P"              # built-in: gamepad, music, clock, wrench, gear, or any letter
-# icon_image = "icon.png"  # or your own PNG/JPEG in this folder (fits 88x88, transparency OK)
+icon    = "P"                 # built-in: gamepad, music, clock, wrench, gear, or any letter
+# icon_image = "icon.png"     # or your own PNG/JPEG, fits 88×88
 color   = "#8E44AD"
 order   = 40
 
 [launch]
-kind    = "command"          # or kind = "builtin" + screen = "now_playing" | "clock"
+kind    = "command"           # or kind = "builtin" with screen = "now_playing" | "clock"
 program = "/usr/bin/fbi"
 args    = ["-a", "{app_dir}/pictures"]
 ```
 
-No launcher code changes needed. While a `command` app runs, the launcher
-releases the display and takes it back when the app exits.
+While a `command` app runs, the launcher releases the display and takes it back when the app exits.
 
-## Message protocol
+## Now-playing protocol
 
 TCP port 7878, one JSON object per line, sent only when something changes:
 
@@ -147,40 +143,32 @@ TCP port 7878, one JSON object per line, sent only when something changes:
 {"token":"…","type":"heartbeat"}
 ```
 
-`art_b64` (optional) is the cover as base64 JPEG/PNG, sent once per track: the Mac downloads it so the Pi needs no internet.
-`position_ms` is optional (Last.fm has none; the launcher estimates and shows `~`).
-Any source that speaks this works: the Mac bridge, a future Last.fm poller, an Android companion.
+`art_b64` (optional) carries the cover once per track, so the Pi never needs internet.
+`position_ms` is optional; without it the launcher estimates progress and shows `~`.
+Anything that speaks this format can be a source: the Mac bridge today, a Last.fm poller or a phone tomorrow.
 
-## Deploy to the Pi (Pi OS Lite)
+## Deploy to the Pi
 
-Manual mode for now: you start everything by hand, nothing starts at boot or login,
-and the Pi never powers itself off.
-
-```sh
-# on the Pi, once (Pi OS Lite 64-bit)
-git clone <this repo> && cd pi-retro-console
-./pi/setup.sh          # Rust, build, RetroArch, cores, Jeux share, permissions
-```
-
-Edit `/boot/firmware/config.txt` as `pi/boot/config.txt.snippet` says (replace the
-`vc4-kms-v3d` line, append the rest) and add
-`pi/boot/cmdline.txt.snippet` to the single line in `/boot/firmware/cmdline.txt`, then reboot.
-Set the same token in `/opt/pi-console/config.toml` and in the bridge command below.
-
-Every session:
+Target: Raspberry Pi OS Lite 64-bit, composite video to a CRT.
 
 ```sh
-# on the Pi (SSH)
-./pi/run.sh
-
-# on the Mac
-python3 bridge/mac/spotify_bridge.py --host pi-console.local --token <token>
+git clone https://github.com/DriZzy208/pi-retro-console.git && cd pi-retro-console
+./pi/setup.sh          # Rust, build, RetroArch, cores, games share, permissions
 ```
 
-### Wii Remote (Bluetooth)
+Then edit `/boot/firmware/config.txt` and `cmdline.txt` as the snippets in `pi/boot/` describe, set
+your own token in `/opt/pi-console/config.toml`, and reboot. Each session:
 
-`install.sh` already sets `ClassicBondedOnly=false` in `/etc/bluetooth/input.conf`
-(recent BlueZ rejects Wii Remotes otherwise). Then, once:
+```sh
+./pi/run.sh                                                              # on the Pi
+python3 bridge/mac/spotify_bridge.py --host pi-console.local --token <token>   # on the Mac
+```
+
+<details>
+<summary><b>Pairing a Wii Remote</b></summary>
+
+`install.sh` already sets `ClassicBondedOnly=false` in `/etc/bluetooth/input.conf`, which recent BlueZ
+needs for Wii Remotes. Then, once:
 
 ```sh
 sudo bluetoothctl
@@ -188,7 +176,7 @@ power on
 agent on
 default-agent
 scan on
-# press the red SYNC button under the battery cover, then quickly:
+# press the red SYNC button under the battery cover, then:
 pair <MAC>
 trust <MAC>
 connect <MAC>
@@ -196,30 +184,54 @@ scan off
 exit
 ```
 
-Afterwards any button reconnects it. Check: `grep -A1 "Wii Remote" /proc/bus/input/devices`.
-Alone it plays 2-button systems (Atari, NES, Game Boy, Master System) held sideways;
-a Classic Controller Pro plugged into it covers everything else.
+Any button reconnects it afterwards. Alone it plays 2-button systems held sideways; a Classic Controller
+Pro plugged into it covers the rest.
 
-Cable: the Pi jack is TRRS. Use a Pi-compatible AV cable, generic camcorder cables
-often swap video and ground.
+</details>
 
-## Build plan
+The Pi's AV jack is TRRS: use a Pi-compatible AV cable, generic camcorder cables often swap video and ground.
 
-- [x] 1. Launcher + now-playing screen (prototype)
-- [ ] 2. RetroArch on the Pi, test Select+Start exit
-- [ ] 3. Mac bridge on the real Pi (manual start)
-- [ ] 4. Buildroot image (see `buildroot/README.md`)
+## Project structure
 
-## TODO
+```
+crates/
+  launcher/        the home screen (binary: pi-launcher)
+    main.rs        SDL loop, hands the display to child apps
+    app.rs         state machine: screens, idle ladder, power (unit tested)
+    screens.rs     home, now playing, clock, ambient
+    render.rs      rounded font, shapes, theme, overscan-safe layout
+    settings.rs    the Settings app
+    wiimote.rs     Wii Remote over Bluetooth (evdev)
+    ipc.rs         LAN listener (JSON lines + token)
+    manifest.rs    plug-in app loader
+    runner.rs      runs external apps such as RetroArch
+  protocol/        message format shared by every now-playing source
+apps/              one folder per tile, each with its manifest
+bridge/mac/        Spotify to Pi bridge (AppleScript)
+pi/                Pi OS Lite setup, boot snippets, run scripts
+buildroot/         future read-only image
+scripts/           run-mac.sh, demo-music.sh
+```
 
-- ROM browser tile per system (launch RetroArch with a core + ROM directly)
-- Last.fm source (`bridge/lastfm/`) for listening on the phone
-- Photo slideshow for the ambient screen
-- Automation still manual: bridge at login (`bridge/mac/later/`), smart plug power-on from the Mac
-- Event-driven Swift bridge (Spotify distributed notifications) instead of polling AppleScript
+## Roadmap
+
+- [x] Launcher and now-playing screen
+- [ ] RetroArch on the real Pi, Select+Start exit tested end to end
+- [ ] Mac bridge against the real Pi
+- [ ] Read-only Buildroot image that boots straight into the launcher
+- [ ] Last.fm source, for music played on the phone
+- [ ] Photo slideshow for the idle screen
 
 ## Tests
 
 ```sh
-cargo test     # state machine, protocol, manifests, text layout
+cargo test
 ```
+
+## Credits
+
+- Font: [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), SIL Open Font License, embedded in the binary.
+- Emulation: [RetroArch](https://www.retroarch.com/) and the libretro cores listed above.
+- Spotify is a trademark of Spotify AB; this project only reads what the desktop app is playing.
+
+Made by [Noril Werlen](https://drizzy208.me) in Montréal.
