@@ -12,7 +12,9 @@ drawn natively in Rust and SDL2. No desktop, no browser.
 ![KMS/DRM](https://img.shields.io/badge/display-KMS%2FDRM%2C%20no%20X11-555)
 ![Tests](https://img.shields.io/badge/tests-cargo%20test-2f7d32)
 
-<!-- Photo of the console running on the CRT goes here: docs/screenshots/crt.jpg -->
+<img src="docs/screenshots/home.png" alt="Home screen: Games, Spotify, Clock and Settings tiles above a curved clock panel" width="560" />
+
+<sub>Running in the 640×480 development window on a Mac. A photo on the real CRT is coming.</sub>
 
 </div>
 
@@ -20,6 +22,7 @@ drawn natively in Rust and SDL2. No desktop, no browser.
 <summary><b>Table of contents</b></summary>
 
 - [Why](#why)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Getting started](#getting-started)
 - [Games](#games)
@@ -38,6 +41,14 @@ drawn natively in Rust and SDL2. No desktop, no browser.
 I had a CRT TV and a Raspberry Pi doing nothing. Emulation front-ends exist, but they look like settings
 menus and they take over the whole Pi. I wanted something that feels like turning on a console: one
 screen, big tiles, the time, the music that is already playing in the room, and games one button away.
+
+## Screenshots
+
+| Now playing | Clock |
+| :---: | :---: |
+| <img src="docs/screenshots/now-playing.png" width="400" alt="Now playing: cover, title, artist and progress bar" /> | <img src="docs/screenshots/clock.png" width="400" alt="Clock screen with a spirograph drawing" /> |
+| **Settings** | **Plug-in apps** |
+| <img src="docs/screenshots/settings.png" width="400" alt="Settings list with language, clock and automation options" /> | Each tile is a folder with a `manifest.toml`.<br>See [Add an app](#add-an-app). |
 
 ## Features
 
