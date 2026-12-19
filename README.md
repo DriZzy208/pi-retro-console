@@ -4,9 +4,6 @@
 
 **A console menu for a Raspberry Pi on an old CRT TV.**
 
-Rounded tiles, a clock under a curved panel, retro games through RetroArch and the song playing on my Mac,
-drawn natively in Rust and SDL2. No desktop, no browser.
-
 ![Rust](https://img.shields.io/badge/Rust-SDL2-000000?logo=rust&logoColor=white)
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-OS%20Lite%2064--bit-A22846?logo=raspberrypi&logoColor=white)
 ![KMS/DRM](https://img.shields.io/badge/display-KMS%2FDRM%2C%20no%20X11-555)
